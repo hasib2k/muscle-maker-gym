@@ -14,20 +14,68 @@ export const NAV = [
   { href: "#faq", label: "FAQ" },
 ];
 
-/* Smooth scrolling for the whole page. */
+/* Where an element sits in the page when nothing is stuck.
+   Panels are position: sticky, so their on-screen rect (what browsers and
+   Lenis use for anchors) is wrong while they are stuck. Instead, add up the
+   heights and margins of the sections before it inside <main>. */
+export function naturalTop(el: HTMLElement): number {
+  const main = document.querySelector("main");
+  if (!main) return el.getBoundingClientRect().top + window.scrollY;
+  if (el === main) return main.getBoundingClientRect().top + window.scrollY;
+  // the direct child of <main> (or <body>, for the footer) that holds el
+  let block: HTMLElement = el;
+  while (block.parentElement && block.parentElement !== main && block.parentElement !== document.body) block = block.parentElement;
+  const inner = el === block ? 0 : el.getBoundingClientRect().top - block.getBoundingClientRect().top;
+  if (block.parentElement === main) {
+    let y = main.getBoundingClientRect().top + window.scrollY;
+    for (const c of Array.from(main.children) as HTMLElement[]) {
+      const mt = parseFloat(getComputedStyle(c).marginTop) || 0;
+      if (c === block) return y + mt + inner;
+      y += mt + c.offsetHeight;
+    }
+  }
+  if (block.tagName === "FOOTER") {
+    const mt = parseFloat(getComputedStyle(block).marginTop) || 0;
+    return main.getBoundingClientRect().top + window.scrollY + main.offsetHeight + mt + inner;
+  }
+  return el.getBoundingClientRect().top + window.scrollY;
+}
+
+export function scrollToEl(el: HTMLElement) {
+  if (el.id === "top") return scrollToY(0);
+  // land so the section's content (after its top padding) starts just below the floating nav
+  const nav = document.querySelector("header")?.firstElementChild?.getBoundingClientRect().bottom ?? 0;
+  const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+  scrollToY(Math.max(0, naturalTop(el) + pad - nav - 16));
+}
+
+/* Smooth scrolling for the whole page, plus in-page links that land exactly on their section. */
 export function SmoothScroll() {
   const reduce = useReduced();
   useEffect(() => {
-    if (reduce) return;
-    const lenis = new Lenis({ lerp: 0.12, anchors: { offset: -20 } });
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement).closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      const id = a?.getAttribute("href")?.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      e.preventDefault();
+      scrollToEl(el);
+      history.replaceState(null, "", `#${id}`);
+    };
+    document.addEventListener("click", onClick);
+    if (reduce) return () => document.removeEventListener("click", onClick);
+    const lenis = new Lenis({ lerp: 0.12 });
     let id = requestAnimationFrame(function raf(t) {
       lenis.raf(t);
       id = requestAnimationFrame(raf);
     });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     return () => {
+      document.removeEventListener("click", onClick);
       cancelAnimationFrame(id);
       lenis.destroy();
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };
   }, [reduce]);
   return null;
@@ -35,7 +83,7 @@ export function SmoothScroll() {
 
 export function scrollToY(y: number) {
   const l = (window as unknown as { __lenis?: Lenis }).__lenis;
-  if (l) l.scrollTo(y, { duration: 1.4 });
+  if (l) l.scrollTo(y, { duration: 1.4, force: true });
   else window.scrollTo({ top: y, behavior: "smooth" });
 }
 
