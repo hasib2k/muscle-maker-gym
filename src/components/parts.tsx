@@ -188,7 +188,7 @@ export function WhatsAppForm({ cta, placeholder, dark = true, message }: { cta: 
         onChange={(e) => setV(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className={`h-12 min-w-0 flex-1 rounded-full px-5 text-[15px] outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--lime)] ${
+        className={`h-14 w-full min-w-0 shrink-0 rounded-full px-6 text-[16px] sm:h-12 sm:flex-1 sm:text-[15px] outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--lime)] ${
           dark
             ? "bg-[var(--card)] text-[var(--text)] placeholder:text-[var(--faint)]"
             : "bg-black/10 text-[var(--lime-on)] placeholder:text-[var(--lime-on)]/55 focus:shadow-[0_0_0_2px_var(--lime-on)]"
