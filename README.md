@@ -12,7 +12,7 @@ npm run build && npm start
 
 ## Deploy (Vercel)
 
-Import the repository on vercel.com and set **Root Directory** to `muscle-maker-gym`. No environment variables are needed.
+Import this repository on vercel.com and press Deploy. The defaults work: no root directory, build settings or environment variables to change.
 
 ## Edit content
 
