@@ -98,6 +98,10 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
   const headOut = useTransform(sp, [0.02, INTRO], [0, 1]);
   const headOpacity = useTransform(headOut, [0, 1], [1, 0]);
   const bgOpacity = useTransform(headOut, [0, 1], [1, 0.12]);
+  // "scroll down" cue: only on the first screen, gone as soon as scrolling starts
+  const scrollCue = useTransform(p, [0, 0.015], [1, 0]);
+  const [cueOn, setCueOn] = useState(true);
+  useMotionValueEvent(p, "change", (x) => setCueOn(x < 0.015));
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
   const phoneY = useTransform(sp, [0, INTRO], [narrow ? "24%" : "46%", "0%"]);
@@ -170,6 +174,21 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
         <motion.div style={{ opacity: headOpacity, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-4 md:top-[13svh]">
           <Headline className="text-[clamp(38px,7vw,104px)]" />
         </motion.div>
+
+        {/* scroll cue: tells first-time visitors there is more below */}
+        <motion.button type="button" onClick={() => jump(0)} aria-label="Scroll down" tabIndex={cueOn ? 0 : -1}
+          style={{ opacity: scrollCue, pointerEvents: cueOn ? "auto" : "none" }}
+          className="absolute right-4 bottom-[86px] z-30 flex flex-col items-center gap-1.5 md:right-auto md:left-1/2 md:-translate-x-1/2">
+          <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.6, ease: E }}
+            className="rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-md">Scroll</motion.span>
+          <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.9, duration: 0.6, ease: E }}
+            className="relative grid size-11 place-items-center rounded-full bg-[var(--lime)] text-black shadow-[0_8px_30px_rgba(0,0,0,.5)]">
+            <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[var(--lime)] [animation:cue-ping_2s_ease-out_infinite]" />
+            <motion.span className="relative" animate={{ y: [0, 4, 0] }} transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}>
+              <Icon name="arrow" size={18} strokeWidth={2.6} className="rotate-90" />
+            </motion.span>
+          </motion.span>
+        </motion.button>
 
         {/* chapter pill bar + skip */}
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8, ease: E }}

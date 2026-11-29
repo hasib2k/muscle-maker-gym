@@ -184,3 +184,14 @@ html.lenis body {
     transform: scale(1.12) translate3d(-2%, -2%, 0);
   }
 }
+
+@keyframes cue-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
