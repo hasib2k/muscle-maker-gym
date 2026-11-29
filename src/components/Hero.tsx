@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, use
 import { Icon } from "./icons";
 import { E, LogoMark, useMedia, useReduced } from "./parts";
 import { Phone, type Screen } from "./Phone";
-import { PhotoStack, STACK } from "./PhotoStack";
+import { HERO_BG, PhotoStack, STACK } from "./PhotoStack";
 import { scrollToY } from "./Chrome";
 
 /* "stack": real photo cards (default). "phone": the member-app phone, kept as a backup. */
@@ -97,6 +97,7 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
 
   const headOut = useTransform(sp, [0.02, INTRO], [0, 1]);
   const headOpacity = useTransform(headOut, [0, 1], [1, 0]);
+  const bgOpacity = useTransform(headOut, [0, 1], [1, 0.12]);
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
   const phoneY = useTransform(sp, [0, INTRO], [narrow ? "24%" : "46%", "0%"]);
@@ -133,6 +134,12 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
   return (
     <section id="top" ref={ref} aria-label="Making Badda stronger since 2021" className="relative h-[900svh] bg-[var(--ink)]">
       <div className="sticky top-0 h-svh overflow-hidden">
+        {/* full-screen gym photo behind the headline; fades as the chapters start */}
+        <motion.div aria-hidden="true" style={{ opacity: bgOpacity }} className="absolute inset-0">
+          <motion.img src={HERO_BG} alt="" initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 0.5 }} transition={{ duration: 2.2, ease: E }}
+            className="size-full object-cover saturate-[.85]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black" />
+        </motion.div>
         {/* light: glow and long diagonal rays meeting behind the phone */}
         <motion.div aria-hidden="true" style={{ scale: glow }} className="absolute top-[56%] left-1/2 size-[64vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--lime)] opacity-[0.16] blur-[130px]" />
         <motion.svg aria-hidden="true" style={{ opacity: rays }} className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100">
