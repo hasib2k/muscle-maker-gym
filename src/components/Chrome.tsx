@@ -97,12 +97,7 @@ export function Nav() {
         <div className="flex h-[60px] flex-1 items-center gap-4 rounded-[18px] border border-white/10 bg-[#141414]/85 pr-2 pl-3 backdrop-blur-md md:h-[68px] md:pl-4">
           <a href="#top" aria-label="Muscle Maker Gym, back to top" className="flex shrink-0 items-center gap-2.5">
             <LogoMark className="h-9 md:h-10" />
-            {/* one line on phones, two stacked lines from tablet up */}
-            <span className="display text-[17px] leading-none whitespace-nowrap text-white">
-              Muscle<span className="md:hidden"> </span>
-              <br className="max-md:hidden" />
-              Maker
-            </span>
+            <span className="display text-[16px] leading-none whitespace-nowrap text-white md:text-[17px]">Muscle Maker</span>
           </a>
           <nav aria-label="Main" className="ml-4 hidden items-center gap-6 lg:flex">
             {NAV.map((l) => (
