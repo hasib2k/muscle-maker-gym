@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Wide-enough or landscape screens get the side-by-side hero (desktop and phones turned sideways). */
+@custom-variant split {
+  @media (min-width: 1024px), (min-width: 640px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 /* ------------------------------------------------------------------
    Palette: black ink, light grey paper, one acid-lime highlight.
 ------------------------------------------------------------------- */

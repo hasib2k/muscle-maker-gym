@@ -16,9 +16,9 @@ function Headline({ className = "", animate = true }: { className?: string; anim
   ];
   let k = 0;
   return (
-    <h1 aria-label="Making Badda stronger since 2021" className={`display text-center lg:text-left text-[var(--lime)] ${className}`}>
+    <h1 aria-label="Making Badda stronger since 2021" className={`display text-center split:text-left text-[var(--lime)] ${className}`}>
       {lines.map((ln, li) => (
-        <span key={li} aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-[0.3em] lg:justify-start">
+        <span key={li} aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-[0.3em] split:justify-start">
           {ln.map((w) => {
             const d = 0.15 + k++ * 0.08;
             if (w === "tile")
@@ -56,15 +56,15 @@ function FanCard({ c }: { c: (typeof FAN)[number] }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={c.src} alt="" style={{ objectPosition: c.pos }} className="absolute inset-0 size-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/30" />
-      <span className="absolute top-4 right-4 grid size-11 place-items-center rounded-[12px] bg-[var(--lime)] text-black">
+      <span className="absolute top-4 right-4 grid size-11 @max-[240px]:top-2.5 @max-[240px]:right-2.5 @max-[240px]:size-8 place-items-center rounded-[12px] bg-[var(--lime)] text-black">
         <Icon name={c.icon as IconName} size={18} />
       </span>
-      <span className="absolute bottom-4 left-4 max-w-[calc(100%-32px)] rounded-full bg-[var(--lime)] px-4 py-2.5 text-[13px] leading-tight font-bold text-black">{c.chip}</span>
+      <span className="absolute bottom-4 left-4 max-w-[calc(100%-32px)] @max-[240px]:bottom-2.5 @max-[240px]:left-2.5 @max-[240px]:px-2.5 @max-[240px]:py-1.5 @max-[240px]:text-[10px] rounded-full bg-[var(--lime)] px-4 py-2.5 text-[13px] leading-tight font-bold text-black">{c.chip}</span>
     </div>
   );
 }
 
-const CARD = "h-[min(62svh,560px,calc((100vw-56px)*4/3))]";
+const CARD = "h-[min(62svh,560px,calc((100vw-56px)*4/3))] split:h-[min(560px,calc(100svh-120px))]";
 
 /* ---------------------------------------------------------------
    Short pinned intro: the headline, then the photo card rises and the
@@ -75,7 +75,7 @@ export function Hero() {
   const reduce = useReduced();
   const narrow = useMedia("(max-width: 767px)");
   // desktop: headline on the left, card on the right, then the card slides to the centre and fans out
-  const wide = useMedia("(min-width: 1024px)");
+  const wide = useMedia("(min-width: 1024px), (min-width: 640px) and (orientation: landscape)");
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const sp = useSpring(p, { stiffness: 140, damping: 30, mass: 0.4 });
 
@@ -103,7 +103,7 @@ export function Hero() {
   }, [startGap, reduce]);
   const cardY = useTransform(() => {
     const t = Math.min(1, Math.max(0, sp.get() / 0.3));
-    return narrow ? `${startGap.get() * (1 - t)}px` : wide ? "0%" : `${46 * (1 - t)}%`;
+    return wide ? "0%" : narrow ? `${startGap.get() * (1 - t)}px` : `${46 * (1 - t)}%`;
   });
   const cardX = useTransform(() => {
     const t = Math.min(1, Math.max(0, sp.get() / 0.3));
@@ -160,22 +160,22 @@ export function Hero() {
 
         {/* the hand of cards */}
         <motion.div ref={cardBox} style={{ x: cardX, y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
-          className="absolute inset-x-0 top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)] z-10 flex justify-center">
+          className="absolute inset-x-0 top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)] z-10 flex justify-center split:top-[calc(50%-min(280px,calc(50svh-60px))+40px)]">
           <motion.div initial={{ y: 220, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, delay: 0.35, ease: E }}
             className={`relative aspect-[3/4] ${CARD}`}>
             {FAN.map((c, i) => <Side key={c.src} c={c} side={i === 0 ? -1 : 1} fan={fan} spread={spread} scale={sideScale} />)}
-            <motion.div style={{ scale: midScale }} className="absolute inset-0 z-10 overflow-hidden rounded-[30px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.9)] ring-1 ring-white/10">
+            <motion.div style={{ scale: midScale }} className="@container absolute inset-0 z-10 overflow-hidden rounded-[30px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.9)] ring-1 ring-white/10">
               <IntroCard />
             </motion.div>
           </motion.div>
         </motion.div>
 
         {/* headline, in front at the start */}
-        <motion.div ref={headBox} style={{ opacity: headOpacity, x: headX, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-3 md:top-[13svh] md:px-4 lg:top-1/2 lg:right-auto lg:left-[max(5vw,calc(50vw-640px))] lg:w-[min(50vw,700px)] lg:-translate-y-1/2 lg:px-0">
-          <Headline className="text-[clamp(36px,10.2vw,64px)] md:text-[clamp(38px,7vw,104px)] lg:text-[clamp(44px,4.6vw,80px)]" />
+        <motion.div ref={headBox} style={{ opacity: headOpacity, x: headX, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-3 md:top-[13svh] md:px-4 split:top-[calc(50%+40px)] split:right-auto split:left-[max(5vw,calc(50vw-640px))] split:w-[min(50vw,700px)] split:-translate-y-1/2 split:px-0">
+          <Headline className="text-[clamp(36px,10.2vw,64px)] md:text-[clamp(38px,7vw,104px)] split:text-[clamp(26px,min(4.6vw,10svh),80px)]" />
           {/* desktop only: a line and two actions under the headline, filling the left column */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: E }} className="mt-8 hidden flex-col gap-6 lg:flex">
-            <p className="max-w-[30em] text-[17px] leading-[1.7] text-white/75">A fully air-conditioned gym in Middle Badda, rated 4.9 by 1,350 members. Certified trainers, top-notch equipment and a ladies only hour every afternoon.</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: E }} className="mt-8 hidden flex-col gap-6 split:flex [@media(max-height:520px)]:mt-5">
+            <p className="max-w-[30em] text-[17px] leading-[1.7] text-white/75 [@media(max-height:520px)]:hidden">A fully air-conditioned gym in Middle Badda, rated 4.9 by 1,350 members. Certified trainers, top-notch equipment and a ladies only hour every afternoon.</p>
             <div className="pointer-events-auto flex gap-3">
               <a href="#plans" className="pill bg-[var(--lime)] text-black hover:brightness-110">See the plans</a>
               <a href={gym.phoneHref} className="pill bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-md hover:bg-white/15">
@@ -188,7 +188,7 @@ export function Hero() {
         {/* scroll cue */}
         <motion.button type="button" onClick={toFanned} aria-label="Scroll down" tabIndex={cueOn ? 0 : -1}
           style={{ opacity: scrollCue, pointerEvents: cueOn ? "auto" : "none" }}
-          className="absolute right-4 bottom-6 z-30 flex flex-col items-center gap-1.5 md:right-auto md:left-1/2 md:-translate-x-1/2">
+          className="absolute right-4 bottom-6 z-30 flex flex-col items-center gap-1.5 md:right-auto md:left-1/2 md:-translate-x-1/2 [@media(max-height:520px)]:hidden">
           <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.6, ease: E }}
             className="rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-md">Scroll</motion.span>
           <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.9, duration: 0.6, ease: E }}
@@ -211,7 +211,7 @@ function Side({ c, side, fan, spread, scale }: { c: (typeof FAN)[number]; side: 
   const s = useTransform(fan, [0, 1], [0.92, scale]);
   const opacity = useTransform(fan, [0, 0.15], [0, 1]);
   return (
-    <motion.div style={{ x, y, rotate, scale: s, opacity, transformOrigin: "50% 90%" }} className="absolute inset-0">
+    <motion.div style={{ x, y, rotate, scale: s, opacity, transformOrigin: "50% 90%" }} className="@container absolute inset-0">
       <FanCard c={c} />
     </motion.div>
   );
