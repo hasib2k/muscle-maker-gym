@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
-import { gallery, gym, services } from "@/content/gym";
+import { gallery, gym, plans, services, taka } from "@/content/gym";
 import { Icon, type IconName } from "./icons";
 import { E, Label, LogoMark, MarqueeBand, Panel, Rise, SplitWords, Tile, WhatsAppForm, pad, useMedia, useReduced } from "./parts";
 import { useGallery } from "./Gallery";
@@ -25,7 +25,7 @@ function Photo({ src, alt = "", className = "", pos = "center" }: { src: string;
 export function Cards() {
   const cards = [
     { title: "Certified trainers", body: "Coaches on the floor who correct your form, build your plan and keep you coming back.", cta: "See the programs", href: "#programs", img: "/gym/lifters.jpg", pos: "50% 30%" },
-    { title: "Open 7 AM to 11 PM", body: "Train before work, after class or late at night. Sixteen hours a day on Progoti Soroni.", cta: "Plan your visit", href: "#visit", img: "/gym/cardio-room.jpg", pos: "50% 50%" },
+    { title: "Open 7 AM to 11 PM", body: "Train before work, after class or late at night, in a fully air-conditioned hall. Sixteen hours a day in Middle Badda.", cta: "Plan your visit", href: "#visit", img: "/gym/cardio-room.jpg", pos: "50% 50%" },
   ];
   return (
     <Panel tone="dark" className="px-4 pt-6 pb-20 md:px-6 md:pb-24" label="Highlights">
@@ -43,8 +43,8 @@ export function Cards() {
   );
 }
 
-export const Marquee1 = () => <MarqueeBand words={["No excuses", "Just results", "Badda's iron house", "Since 2021"]} />;
-export const Marquee2 = () => <MarqueeBand reverse words={["Middle Badda", "Progoti Soroni", "7 AM – 11 PM", "Rated 4.9"]} />;
+export const Marquee1 = () => <MarqueeBand words={["No excuses", "Fully AC", "Badda's iron house", "Since 2021"]} />;
+export const Marquee2 = () => <MarqueeBand reverse words={["Middle Badda", "Fully air-conditioned", "7 AM – 11 PM", "Rated 4.9"]} />;
 
 /* ---------- 2. about ---------- */
 export function About() {
@@ -53,14 +53,14 @@ export function About() {
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
         <Label icon="sparkle">About</Label>
         <p className="text-[clamp(22px,2.5vw,40px)] leading-[1.15] font-extrabold tracking-[-0.01em] text-white/90 uppercase">
-          <SplitWords text={`Established in ${gym.since}, Muscle Maker Gym is Badda's home for serious training: certified trainers, top-notch equipment and a community that shows up, at a membership price that makes sense.`} />
+          <SplitWords text={`Established in ${gym.since}, Muscle Maker Gym is Badda's fully air-conditioned home for serious training: certified trainers, top-notch equipment and a community that shows up, at a membership price that makes sense.`} />
         </p>
       </div>
       <div className="mt-16 grid gap-8 border-t border-white/10 pt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
         <Label icon="whatsapp">Talk to the front desk</Label>
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="grid grid-cols-3 gap-3">
-            {[[String(gym.rating), "Google rating"], ["1,350", "Reviews"], ["16 h", "Open daily"]].map(([n, l], i) => (
+            {[[String(gym.rating), "Google rating"], ["1,350", "Reviews"], ["AC", "Fully air-conditioned"]].map(([n, l], i) => (
               <Rise key={l} delay={i * 0.06} className="rounded-[22px] bg-[var(--card)] p-4">
                 <p className="display text-[clamp(26px,2.4vw,40px)] text-[var(--lime)]">{n}</p>
                 <p className="mt-2 text-[12px] font-semibold text-[var(--muted)] uppercase">{l}</p>
@@ -126,6 +126,139 @@ export function Programs() {
             </div>
           </details>
         ))}
+      </div>
+    </Panel>
+  );
+}
+
+/* ---------- membership plans (from the gym's own info message) ---------- */
+export function Plans() {
+  return (
+    <Panel tone="paper2" id="plans" className="px-3 pt-14 pb-20 md:px-6 md:pt-16 md:pb-24" label="Membership plans">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-6 px-2">
+        <div className="flex flex-col gap-4">
+          <Label tone="paper" icon="flame">Membership</Label>
+          <h2 className="display text-[clamp(40px,6vw,96px)]"><SplitWords text="Plans" /></h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {["Fully air-conditioned", "Certified trainers", "Open 7 AM – 11 PM", "Ladies only hour"].map((t) => (
+            <span key={t} className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-bold">
+              <span className="grid size-5 place-items-center rounded-full bg-[var(--lime)]"><Icon name="check" size={11} strokeWidth={3.4} /></span>{t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-[980px] gap-3 md:grid-cols-2">
+        {plans.map((p, i) => {
+          const save = plans[0].price * p.months - p.price;
+          return (
+            <motion.div key={p.name} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.7, delay: i * 0.08, ease: E }}
+              className={`relative flex flex-col gap-8 overflow-hidden rounded-[28px] p-7 transition-transform duration-500 hover:-translate-y-1.5 md:p-9 ${p.best ? "bg-black text-white" : "bg-white"}`}>
+              {p.best && <div aria-hidden="true" className="absolute -top-16 -right-16 size-56 rounded-full bg-[var(--lime)] opacity-25 blur-[70px]" />}
+              <div className="relative flex items-start justify-between gap-3">
+                <div>
+                  <p className="display text-[clamp(28px,2.6vw,40px)]">{p.name}</p>
+                  <p className={`mt-1 text-[14px] font-semibold ${p.best ? "text-white/60" : "text-[var(--muted-paper)]"}`}>{p.tag}</p>
+                </div>
+                <span className={`grid size-14 shrink-0 place-items-center rounded-[16px] ${p.best ? "bg-[var(--lime)] text-black" : "bg-black text-[var(--lime)]"}`}><Icon name={p.best ? "star" : "dumbbell"} size={22} /></span>
+              </div>
+              <div className="relative flex flex-col gap-2">
+                <span className={`display text-[clamp(52px,5vw,80px)] leading-none ${p.best ? "text-[var(--lime)]" : ""}`}>{taka(p.price)}</span>
+                <span className={`text-[14px] font-medium ${p.best ? "text-white/60" : "text-[var(--muted-paper)]"}`}>
+                  {p.months === 1 ? "per month" : `for ${p.months} months · save ${taka(save)} vs monthly`}
+                </span>
+              </div>
+              <a href={`${gym.whatsappHref}?text=${encodeURIComponent(`Hi Muscle Maker Gym! I'd like the ${p.name} plan (${taka(p.price)}).`)}`} target="_blank" rel="noopener"
+                className={`pill relative ${p.best ? "pill-lime" : "pill-dark"}`}>
+                <Icon name="whatsapp" size={16} /> Book this plan
+              </a>
+            </motion.div>
+          );
+        })}
+      </div>
+      <p className="mt-6 px-2 text-center text-[13px] text-[var(--muted-paper)]">Prices from the gym&apos;s own info message. Message the front desk on WhatsApp to confirm before you join.</p>
+    </Panel>
+  );
+}
+
+/* ---------- ladies only hour: a clock that draws the women-only window ---------- */
+
+function LadiesClock() {
+  // 2:00 is 60 degrees past twelve on a 12-hour dial, 5:00 is 150 degrees
+  const R = 120;
+  const pt = (deg: number, r = R) => {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return [150 + Math.cos(a) * r, 150 + Math.sin(a) * r];
+  };
+  const [x1, y1] = pt(60);
+  const [x2, y2] = pt(150);
+  const arc = `M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}`;
+  return (
+    <svg viewBox="0 0 300 300" className="w-full max-w-[420px]" aria-hidden="true">
+      <circle cx="150" cy="150" r="146" fill="#111" stroke="rgba(255,255,255,.08)" />
+      {Array.from({ length: 60 }, (_, i) => {
+        const big = i % 5 === 0;
+        const [ax, ay] = pt(i * 6, 136);
+        const [bx, by] = pt(i * 6, big ? 124 : 130);
+        return <line key={i} x1={ax} y1={ay} x2={bx} y2={by} stroke={big ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.18)"} strokeWidth={big ? 2.5 : 1} strokeLinecap="round" />;
+      })}
+      <circle cx="150" cy="150" r={R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="18" />
+      <motion.path d={arc} fill="none" stroke="#e7ff56" strokeWidth="18" strokeLinecap="round"
+        initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 1.6, ease: E, delay: 0.2 }} />
+      {/* hands: each group holds an invisible circle centred on the pivot, so it rotates about the dial centre */}
+      <g transform="translate(150 150)">
+        <motion.g initial={{ rotate: 60 }} whileInView={{ rotate: [60, 150, 60] }} viewport={{ amount: 0.5 }}
+          transition={{ duration: 6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6 }}>
+          <circle r="104" fill="transparent" />
+          <line x1="0" y1="0" x2="0" y2="-72" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        </motion.g>
+        <motion.g animate={{ rotate: 360 }} transition={{ duration: 6.6, ease: "linear", repeat: Infinity }}>
+          <circle r="104" fill="transparent" />
+          <line x1="0" y1="0" x2="0" y2="-102" stroke="#e7ff56" strokeWidth="3" strokeLinecap="round" />
+        </motion.g>
+      </g>
+      <circle cx="150" cy="150" r="9" fill="#e7ff56" />
+      <circle cx="150" cy="150" r="3.5" fill="#111" />
+    </svg>
+  );
+}
+
+export function Ladies() {
+  const l = gym.ladies;
+  return (
+    <Panel tone="dark" id="ladies" className="px-5 pt-20 pb-24 md:px-10 md:pt-24 md:pb-28" label="Ladies only hour">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-8">
+          <Label icon="heart">Ladies only hour</Label>
+          <h2 className="display text-[clamp(52px,9vw,150px)]">
+            <span className="block text-white"><SplitWords text="Ladies" /></span>
+            <span className="block text-[var(--lime)]"><SplitWords text="Welcome" delay={0.1} /></span>
+          </h2>
+          <p className="max-w-[34em] text-[17px] leading-[1.75] text-[var(--muted)]">
+            Muscle Maker sets aside a ladies only hour every afternoon. Train on the same fully air-conditioned floor and top-notch equipment, at a time just for women.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[[`${l.from}`, "Starts"], [`${l.to}`, "Ends"], ["Fully AC", "Floor"]].map(([n, t], i) => (
+              <Rise key={t} delay={i * 0.06} className={`rounded-[22px] p-5 ${i === 2 ? "bg-white/[.04] ring-1 ring-white/10" : "bg-[var(--card)]"}`}>
+                <p className="text-[12px] font-semibold tracking-[0.06em] text-[var(--muted)] uppercase">{t}</p>
+                <p className={`display mt-2 text-[clamp(24px,2.2vw,34px)] ${i === 2 ? "text-white/70" : "text-[var(--lime)]"}`}>{n}</p>
+              </Rise>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href={`${gym.whatsappHref}?text=${encodeURIComponent("Hi Muscle Maker Gym! I'd like to know about the ladies only hour and membership.")}`} target="_blank" rel="noopener" className="pill pill-lime"><Icon name="whatsapp" size={16} /> Ask about ladies hour</a>
+            <a href={gym.phoneHref} className="pill bg-[var(--card)] hover:bg-[var(--card-2)]"><Icon name="phone" size={16} /> Call</a>
+          </div>
+        </div>
+        <Rise className="flex flex-col items-center gap-6 rounded-[32px] bg-[#0b0b0b] p-6 ring-1 ring-white/10 md:p-10">
+          <div className="relative w-full max-w-[420px]">
+            <LadiesClock />
+            <div className="pointer-events-none absolute inset-x-0 bottom-[16%] text-center">
+              <p className="text-[11px] font-bold tracking-[0.14em] text-white/50 uppercase">Ladies only</p>
+            </div>
+          </div>
+          <p className="text-center text-[14px] text-[var(--muted)]">Ladies only hour · {l.from} – {l.to}</p>
+        </Rise>
       </div>
     </Panel>
   );
@@ -268,7 +401,7 @@ export function Bait() {
 }
 
 /* ---------- 6. statement + join form ---------- */
-const GOALS = ["Build muscle", "Lose weight", "Get fit", "Personal training", "Zumba / aerobics", "Youth classes"];
+const GOALS = ["Build muscle", "Lose weight", "Get fit", "Personal training", "Zumba / aerobics", "Youth classes", "Ladies only hour"];
 const TIMES = ["Morning", "Afternoon", "Evening", "Night"];
 
 function JoinForm() {
@@ -425,7 +558,7 @@ export function Columns() {
     ["1,350", "member reviews on Google Maps"],
     [gym.since, "the month the doors first opened"],
     ["16 hours", `open every day, ${gym.hours.open} to ${gym.hours.close}`],
-    ["8", "programs, from Zumba to bodybuilding"],
+    [taka(plans[0].price), "a month for membership"],
     ["2nd floor", `${gym.address}, ${gym.area}`],
   ];
 
@@ -544,9 +677,11 @@ export function Journey() {
 /* ---------- 9. FAQ ---------- */
 export function Faq() {
   const items = [
-    { q: "What are your opening hours?", a: `Muscle Maker Gym is open from ${gym.hours.open} to ${gym.hours.close}, as listed on Google Maps. Hours can change on public holidays, so call ${gym.phone} if you are unsure.` },
-    { q: "Where exactly is the gym?", a: `${gym.address}, ${gym.area}, on the ${gym.landmark.toLowerCase()}. Tap Directions in the Find us section to open Google Maps.` },
-    { q: "How much is a membership?", a: "Members on Google describe it as a budget-friendly gym with monthly plans. Prices change from time to time, so message the front desk on WhatsApp for the current rates." },
+    { q: "What are your opening hours?", a: `Muscle Maker Gym is open from ${gym.hours.open} to ${gym.hours.close}. The ladies only hour is ${gym.ladies.from} to ${gym.ladies.to}. Hours can change on public holidays, so message the front desk if you are unsure.` },
+    { q: "Is there a time for women?", a: `Yes. There is a ladies only hour every afternoon from ${gym.ladies.from} to ${gym.ladies.to}, on the same fully air-conditioned floor.` },
+    { q: "Is the gym air-conditioned?", a: "Yes. Muscle Maker is a fully air-conditioned gym." },
+    { q: "Where exactly is the gym?", a: `${gym.address}, ${gym.area}, on the ${gym.landmark.replace(/^East/, "east")}. Tap Directions in the Find us section to open Google Maps.` },
+    { q: "How much is a membership?", a: `The monthly fee is ${taka(1500)}, or ${taka(4000)} for 3 months. Message the front desk on WhatsApp to confirm the current rates.` },
     { q: "I have never trained before. Is that okay?", a: "Yes. Certified trainers are on the floor to show you the machines, teach safe technique and build a plan that starts where you are." },
     { q: "Do you offer personal training?", a: "Yes. One-to-one personal training is available alongside group fitness classes, weight management training and cardio programming." },
     { q: "Can you help with my diet?", a: "Nutrition guidance and consulting are part of what the gym offers, built around your goal, whether that is gaining muscle or losing weight." },

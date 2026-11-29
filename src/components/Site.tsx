@@ -1,7 +1,7 @@
 import { Loader, Nav, SmoothScroll } from "./Chrome";
 import { GalleryProvider } from "./Gallery";
 import { Hero, type HeroVisual } from "./Hero";
-import { About, Bait, Cards, Columns, Faq, Floor, Footer, Journey, Marquee1, Marquee2, Programs, Statement } from "./Sections";
+import { About, Bait, Cards, Columns, Faq, Floor, Footer, Journey, Ladies, Marquee1, Marquee2, Plans, Programs, Statement } from "./Sections";
 
 /* The whole one-page site. Stacked panels slide over each other as you scroll. */
 export function Site({ hero = "stack" }: { hero?: HeroVisual }) {
@@ -20,6 +20,8 @@ export function Site({ hero = "stack" }: { hero?: HeroVisual }) {
           <Marquee1 />
           <About />
           <Programs />
+          <Plans />
+          <Ladies />
           <Marquee2 />
           <Floor />
           <Bait />

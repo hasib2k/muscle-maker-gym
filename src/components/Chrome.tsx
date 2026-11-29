@@ -9,7 +9,8 @@ import { E, LogoMark, useReduced } from "./parts";
 export const NAV = [
   { href: "#about", label: "About" },
   { href: "#programs", label: "Programs" },
-  { href: "#floor", label: "The floor" },
+  { href: "#plans", label: "Plans" },
+  { href: "#ladies", label: "Ladies" },
   { href: "#visit", label: "Visit" },
   { href: "#faq", label: "FAQ" },
 ];
@@ -92,7 +93,7 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   return (
     <header className="fixed inset-x-0 top-5 z-50 px-4">
-      <div className="mx-auto flex max-w-[860px] items-center gap-2">
+      <div className="mx-auto flex max-w-[1000px] items-center gap-2">
         <div className="flex h-[60px] flex-1 items-center gap-4 rounded-[18px] border border-white/10 bg-[#141414]/85 pr-2 pl-3 backdrop-blur-md md:h-[68px] md:pl-4">
           <a href="#top" aria-label="Muscle Maker Gym, back to top" className="flex shrink-0 items-center gap-2.5">
             <LogoMark className="h-9 md:h-10" />
@@ -103,7 +104,7 @@ export function Nav() {
               Maker
             </span>
           </a>
-          <nav aria-label="Main" className="ml-4 hidden items-center gap-6 md:flex">
+          <nav aria-label="Main" className="ml-4 hidden items-center gap-6 lg:flex">
             {NAV.map((l) => (
               <a key={l.href} href={l.href} className="text-[14px] font-semibold text-white/85 transition-colors hover:text-[var(--lime)]">
                 {l.label}
@@ -116,7 +117,7 @@ export function Nav() {
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((o) => !o)}
-            className="ml-auto grid size-11 place-items-center rounded-[12px] bg-[var(--card)] md:hidden"
+            className="ml-auto grid size-11 place-items-center rounded-[12px] bg-[var(--card)] lg:hidden"
           >
             <Icon name={open ? "close" : "menu"} size={20} />
           </button>
@@ -134,7 +135,7 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.3, ease: E }}
-            className="mx-auto mt-2 flex max-w-[860px] flex-col rounded-[24px] border border-white/10 bg-[#141414]/95 p-3 backdrop-blur-md md:hidden"
+            className="mx-auto mt-2 flex max-w-[1000px] flex-col rounded-[24px] border border-white/10 bg-[#141414]/95 p-3 backdrop-blur-md lg:hidden"
           >
             {NAV.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="display rounded-2xl px-4 py-3 text-[20px] hover:bg-[var(--card)]">

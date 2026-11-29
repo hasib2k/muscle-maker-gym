@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Icon, type IconName } from "./icons";
+import { gym } from "@/content/gym";
 
 export const E = [0.22, 1, 0.36, 1] as const;
 export const pad = (n: number) => String(n).padStart(2, "0");
@@ -180,7 +181,7 @@ export function WhatsAppForm({ cta, placeholder, dark = true, message }: { cta: 
       className="flex flex-col gap-3 sm:flex-row"
       onSubmit={(e) => {
         e.preventDefault();
-        window.open(`https://wa.me/8801849847841?text=${encodeURIComponent(message(v.trim()))}`, "_blank", "noopener");
+        window.open(`https://wa.me/${gym.whatsappNumber}?text=${encodeURIComponent(message(v.trim()))}`, "_blank", "noopener");
       }}
     >
       <input

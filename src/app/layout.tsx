@@ -8,11 +8,11 @@ const body = Urbanist({ variable: "--font-body", subsets: ["latin"], display: "s
 export const metadata: Metadata = {
   title: "Muscle Maker Gym | Middle Badda, Dhaka",
   description:
-    "Muscle Maker Gym on Progoti Soroni, Middle Badda: certified trainers, personal training, bodybuilding, cardio, Zumba and nutrition guidance. Open 7 AM to 11 PM. Rated 4.9 by 1,350 members on Google.",
+    "Muscle Maker Gym, Middle Badda: a fully air-conditioned gym with certified trainers, personal training, bodybuilding, cardio, Zumba and nutrition guidance. ৳1,500 a month or ৳4,000 for 3 months. Open 7 AM to 11 PM, ladies only hour 2 to 5 PM. Rated 4.9 by 1,350 members on Google.",
   icons: { icon: "/gym/logo.png" },
   openGraph: {
     title: "Muscle Maker Gym | Middle Badda, Dhaka",
-    description: "Making Badda stronger since 2021. Rated 4.9 on Google by 1,350 members.",
+    description: "Fully air-conditioned gym in Middle Badda. Rated 4.9 on Google by 1,350 members.",
     images: ["/gym/cardio-room.jpg"],
   },
 };

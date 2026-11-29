@@ -1,4 +1,5 @@
-// All business facts come from the gym's Google Maps listing and Facebook page.
+// All business facts come from the gym's Google Maps listing, Facebook page
+// and its own WhatsApp info message.
 // Edit here to update the site.
 
 export const gym = {
@@ -11,16 +12,25 @@ export const gym = {
   phoneHref: "tel:+8801849847841",
   phone2: "+880 1860-949241",
   phone2Href: "tel:+8801860949241",
-  whatsappHref: "https://wa.me/8801849847841",
+  whatsappNumber: "8801860949241",
+  whatsappHref: "https://wa.me/8801860949241",
   facebook: "https://www.facebook.com/musclemaker.mmg/",
-  maps: "https://maps.app.goo.gl/C2n5Xym86Aj8XPiS7",
+  maps: "https://maps.app.goo.gl/NLU2mKtBnnim4xxg7",
   mapEmbed:
     "https://www.google.com/maps?q=Muscle+Maker+Gym,+La-60/1+Progoti+Soroni,+Middle+Badda,+Dhaka+1212&output=embed",
-  address: "La-60/1 (2nd floor), Progoti Soroni",
+  address: "La-60/1 (2nd floor), Middle Badda Main Road",
   area: "Middle Badda, Dhaka 1212",
-  landmark: "East side of the Middle Badda U-loop",
+  landmark: "East side of the U-loop, opposite Islami Bank",
   hours: { open: "7:00 AM", close: "11:00 PM" },
+  ladies: { from: "2:00 PM", to: "5:00 PM" },
 };
+
+/* From the gym's own info message. */
+export const plans = [
+  { name: "Monthly", tag: "Pay month by month", price: 1500, months: 1 },
+  { name: "3 months", tag: "Best value", price: 4000, months: 3, best: true },
+];
+export const taka = (n: number) => `৳${n.toLocaleString("en-US")}`;
 
 export const services = [
   {
