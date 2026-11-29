@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Icon, type IconName } from "./icons";
 import { E, LogoMark, useMedia, useReduced } from "./parts";
+import { gym } from "@/content/gym";
 import { FAN, HERO_BG, IntroCard } from "./PhotoStack";
 import { scrollToY } from "./Chrome";
 
@@ -15,9 +16,9 @@ function Headline({ className = "", animate = true }: { className?: string; anim
   ];
   let k = 0;
   return (
-    <h1 aria-label="Making Badda stronger since 2021" className={`display text-center text-[var(--lime)] ${className}`}>
+    <h1 aria-label="Making Badda stronger since 2021" className={`display text-center lg:text-left text-[var(--lime)] ${className}`}>
       {lines.map((ln, li) => (
-        <span key={li} aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-[0.3em]">
+        <span key={li} aria-hidden="true" className="flex flex-wrap items-center justify-center gap-x-[0.3em] lg:justify-start">
           {ln.map((w) => {
             const d = 0.15 + k++ * 0.08;
             if (w === "tile")
@@ -73,6 +74,8 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReduced();
   const narrow = useMedia("(max-width: 767px)");
+  // desktop: headline on the left, card on the right, then the card slides to the centre and fans out
+  const wide = useMedia("(min-width: 1024px)");
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const sp = useSpring(p, { stiffness: 140, damping: 30, mass: 0.4 });
 
@@ -80,6 +83,7 @@ export function Hero() {
   const headOut = useTransform(sp, [0.02, 0.3], [0, 1]);
   const headOpacity = useTransform(headOut, [0, 1], [1, 0]);
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
+  const headX = useTransform(() => (wide ? `${-headOut.get() * 8}vw` : "0vw"));
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
   const bgOpacity = useTransform(headOut, [0, 1], [1, 0.25]);
   // phones: start the card a fixed 14px under the headline, whatever the screen height
@@ -99,7 +103,11 @@ export function Hero() {
   }, [startGap, reduce]);
   const cardY = useTransform(() => {
     const t = Math.min(1, Math.max(0, sp.get() / 0.3));
-    return narrow ? `${startGap.get() * (1 - t)}px` : `${46 * (1 - t)}%`;
+    return narrow ? `${startGap.get() * (1 - t)}px` : wide ? "0%" : `${46 * (1 - t)}%`;
+  });
+  const cardX = useTransform(() => {
+    const t = Math.min(1, Math.max(0, sp.get() / 0.3));
+    return wide ? `${22 * (1 - t)}vw` : "0vw";
   });
   const cardTilt = useTransform(sp, [0, 0.3], [14, 0]);
   // 0.25 → 0.85: the fan opens
@@ -151,7 +159,7 @@ export function Hero() {
         </motion.svg>
 
         {/* the hand of cards */}
-        <motion.div ref={cardBox} style={{ y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
+        <motion.div ref={cardBox} style={{ x: cardX, y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
           className="absolute inset-x-0 top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)] z-10 flex justify-center">
           <motion.div initial={{ y: 220, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, delay: 0.35, ease: E }}
             className={`relative aspect-[3/4] ${CARD}`}>
@@ -163,8 +171,18 @@ export function Hero() {
         </motion.div>
 
         {/* headline, in front at the start */}
-        <motion.div ref={headBox} style={{ opacity: headOpacity, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-3 md:top-[13svh] md:px-4">
-          <Headline className="text-[clamp(36px,10.2vw,64px)] md:text-[clamp(38px,7vw,104px)]" />
+        <motion.div ref={headBox} style={{ opacity: headOpacity, x: headX, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-3 md:top-[13svh] md:px-4 lg:top-1/2 lg:right-auto lg:left-[max(5vw,calc(50vw-640px))] lg:w-[min(50vw,700px)] lg:-translate-y-1/2 lg:px-0">
+          <Headline className="text-[clamp(36px,10.2vw,64px)] md:text-[clamp(38px,7vw,104px)] lg:text-[clamp(44px,4.6vw,80px)]" />
+          {/* desktop only: a line and two actions under the headline, filling the left column */}
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease: E }} className="mt-8 hidden flex-col gap-6 lg:flex">
+            <p className="max-w-[30em] text-[17px] leading-[1.7] text-white/75">A fully air-conditioned gym in Middle Badda, rated 4.9 by 1,350 members. Certified trainers, top-notch equipment and a ladies only hour every afternoon.</p>
+            <div className="pointer-events-auto flex gap-3">
+              <a href="#plans" className="pill bg-[var(--lime)] text-black hover:brightness-110">See the plans</a>
+              <a href={gym.phoneHref} className="pill bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-md hover:bg-white/15">
+                <Icon name="phone" size={16} /> {gym.phone}
+              </a>
+            </div>
+          </motion.div>
         </motion.div>
 
         {/* scroll cue */}
