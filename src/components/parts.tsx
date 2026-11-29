@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Icon, type IconName } from "./icons";
 import { gym } from "@/content/gym";
 
@@ -8,8 +8,11 @@ export const E = [0.22, 1, 0.36, 1] as const;
 export const pad = (n: number) => String(n).padStart(2, "0");
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/* The site's motion is part of the demo, so it always plays, even when the
+   operating system asks for reduced motion (Windows turns "Animation effects"
+   off on many PCs, which used to switch the whole site to a static fallback). */
 export function useReduced() {
-  return useReducedMotion() ?? false;
+  return false;
 }
 
 export function useMedia(q: string) {

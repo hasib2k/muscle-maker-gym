@@ -175,13 +175,6 @@ html.lenis body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .marquee,
-  .marquee-rev,
-  .spin-slow {
-    animation: none;
-  }
-}
 
 @keyframes kenburns {
   from {
