@@ -1,19 +1,10 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
-import { Icon } from "./icons";
+import { useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { Icon, type IconName } from "./icons";
 import { E, LogoMark, useMedia, useReduced } from "./parts";
-import { Phone, type Screen } from "./Phone";
-import { HERO_BG, PhotoStack, STACK } from "./PhotoStack";
+import { FAN, HERO_BG, IntroCard } from "./PhotoStack";
 import { scrollToY } from "./Chrome";
-
-/* "stack": real photo cards (default). "phone": the member-app phone, kept as a backup. */
-export type HeroVisual = "stack" | "phone";
-const CHAPTERS: Record<HeroVisual, string[]> = {
-  stack: STACK.map((c) => c.word),
-  phone: ["Strength", "Cardio", "Coaching", "Nutrition", "Classes", "Community"],
-};
-const INTRO = 0.14; // share of the scroll used by the intro (headline out, phone up)
 
 /* Headline with tiles set between the words. */
 function Headline({ className = "", animate = true }: { className?: string; animate?: boolean }) {
@@ -57,128 +48,111 @@ function Headline({ className = "", animate = true }: { className?: string; anim
   );
 }
 
-/* The chapter word, letter by letter. */
-function BigWord({ word }: { word: string }) {
+/* A photo card that fans out from behind the intro card. */
+function FanCard({ c }: { c: (typeof FAN)[number] }) {
   return (
-    <motion.p key={word} className="display flex justify-center px-2 text-[clamp(60px,16vw,260px)] text-[var(--lime)]" exit={{ opacity: 0, y: -50, filter: "blur(10px)" }} transition={{ duration: 0.35, ease: E }}>
-      {word.split("").map((c, i) => (
-        <motion.span key={i} initial={{ opacity: 0, y: 60, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 0.6, delay: i * 0.035, ease: E }} className="inline-block" style={{ transformPerspective: 600 }}>
-          {c}
-        </motion.span>
-      ))}
-    </motion.p>
+    <div className="absolute inset-0 overflow-hidden rounded-[30px] bg-black shadow-[0_40px_100px_-20px_rgba(0,0,0,.9)] ring-1 ring-white/10">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={c.src} alt="" style={{ objectPosition: c.pos }} className="absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/0 to-black/30" />
+      <span className="absolute top-4 right-4 grid size-11 place-items-center rounded-[12px] bg-[var(--lime)] text-black">
+        <Icon name={c.icon as IconName} size={18} />
+      </span>
+      <span className="absolute bottom-4 left-4 max-w-[calc(100%-32px)] rounded-full bg-[var(--lime)] px-4 py-2.5 text-[13px] leading-tight font-bold text-black">{c.chip}</span>
+    </div>
   );
 }
 
+const CARD = "h-[min(62svh,560px,calc((100vw-56px)*4/3))]";
+
 /* ---------------------------------------------------------------
-   Pinned intro: the headline, then the phone rises to the centre and
-   steps through the member app, a giant word behind it.
+   Short pinned intro: the headline, then the photo card rises and the
+   two cards behind it fan out left and right like a hand of cards.
 ---------------------------------------------------------------- */
-export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
-  const CH = CHAPTERS[visual];
+export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReduced();
-  // phones: start the card higher so it sits just under the headline
   const narrow = useMedia("(max-width: 767px)");
-  const [ch, setCh] = useState(-1);
-  // keep the active chapter pill centred in the (scrollable) pill bar on small screens
-  const pillBar = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = pillBar.current;
-    const btn = el?.querySelectorAll("button")[Math.max(0, ch)] as HTMLElement | undefined;
-    if (!el || !btn) return;
-    el.scrollTo({ left: btn.offsetLeft - (el.clientWidth - btn.offsetWidth) / 2, behavior: "smooth" });
-  }, [ch]);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const sp = useSpring(p, { stiffness: 140, damping: 30, mass: 0.4 });
-  useMotionValueEvent(p, "change", (x) => {
-    setCh(x < INTRO ? -1 : Math.min(CH.length - 1, Math.floor((x - INTRO) / ((1 - INTRO) / CH.length))));
-  });
 
-  const headOut = useTransform(sp, [0.02, INTRO], [0, 1]);
+  // 0 → 0.3: headline lifts away and the card settles in the centre
+  const headOut = useTransform(sp, [0.02, 0.3], [0, 1]);
   const headOpacity = useTransform(headOut, [0, 1], [1, 0]);
-  const bgOpacity = useTransform(headOut, [0, 1], [1, 0.12]);
-  // "scroll down" cue: only on the first screen, gone as soon as scrolling starts
-  const scrollCue = useTransform(p, [0, 0.015], [1, 0]);
-  const [cueOn, setCueOn] = useState(true);
-  useMotionValueEvent(p, "change", (x) => setCueOn(x < 0.015));
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
-  const phoneY = useTransform(sp, [0, INTRO], [narrow ? "24%" : "46%", "0%"]);
-  const phoneRot = useTransform(sp, [0, INTRO], [14, 0]);
-  const glow = useTransform(sp, [0, INTRO, 1], [0.6, 1.15, 0.9]);
-  const rays = useTransform(sp, [0, INTRO], [0.25, 1]);
-  const bar = useTransform(sp, [INTRO, 1], ["0%", "100%"]);
-  const screen: Screen = ch < 0 ? "lock" : (ch as Screen);
+  const bgOpacity = useTransform(headOut, [0, 1], [1, 0.25]);
+  const cardY = useTransform(sp, [0, 0.3], [narrow ? "24%" : "46%", "0%"]);
+  const cardTilt = useTransform(sp, [0, 0.3], [14, 0]);
+  // 0.25 → 0.85: the fan opens
+  const fan = useTransform(sp, [0.25, 0.85], [0, 1]);
+  const spread = narrow ? 64 : 104; // side card offset, % of card width
+  const sideScale = narrow ? 0.64 : 0.9;
+  const midScale = useTransform(fan, [0, 1], [1, narrow ? 0.74 : 0.94]);
+  const glow = useTransform(sp, [0, 0.3, 1], [0.6, 1.15, 1.3]);
+  const rays = useTransform(sp, [0, 0.3], [0.25, 1]);
+  // "scroll down" cue: only on the first screen
+  const scrollCue = useTransform(p, [0, 0.03], [1, 0]);
+  const [cueOn, setCueOn] = useState(true);
+  useMotionValueEvent(p, "change", (x) => setCueOn(x < 0.03));
 
-  const jump = (i: number) => {
+  const toFanned = () => {
     const el = ref.current!;
-    const total = el.offsetHeight - window.innerHeight;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    if (i < 0) return scrollToY(top + el.offsetHeight - window.innerHeight * 0.3);
-    scrollToY(top + total * (INTRO + ((1 - INTRO) / CH.length) * (i + 0.5)));
+    scrollToY(top + (el.offsetHeight - window.innerHeight) * 0.9);
   };
 
   if (reduce) {
     return (
       <section id="top" className="relative bg-[var(--ink)] px-5 pt-36 pb-24">
         <Headline animate={false} className="text-[clamp(38px,7vw,100px)]" />
-        <div className="mt-12 flex flex-col items-center gap-6">
-          {visual === "phone" ? <Phone screen={screen} className="h-[min(70svh,620px)]" /> : <PhotoStack active={ch} className="h-[min(62svh,560px,calc((100vw-56px)*4/3))]" />}
-          <div className="flex flex-wrap justify-center gap-2">
-            {CH.map((c, i) => (
-              <button key={c} type="button" onClick={() => setCh(i)} className={`rounded-full px-4 py-2 text-[13px] font-semibold ${ch === i ? "bg-[var(--lime)] text-black" : "bg-[var(--card)]"}`}>{c}</button>
-            ))}
-          </div>
+        <div className="mt-12 flex flex-wrap justify-center gap-4">
+          <div className={`relative aspect-[3/4] ${CARD}`}><div className="absolute inset-0 overflow-hidden rounded-[30px]"><IntroCard /></div></div>
+          {FAN.map((c) => <div key={c.src} className={`relative aspect-[3/4] ${CARD}`}><FanCard c={c} /></div>)}
         </div>
       </section>
     );
   }
 
   return (
-    <section id="top" ref={ref} aria-label="Making Badda stronger since 2021" className="relative h-[900svh] bg-[var(--ink)]">
+    <section id="top" ref={ref} aria-label="Making Badda stronger since 2021" className="relative h-[240svh] bg-[var(--ink)]">
       <div className="sticky top-0 h-svh overflow-hidden">
-        {/* full-screen gym photo behind the headline; fades as the chapters start */}
+        {/* full-screen gym photo behind the headline */}
         <motion.div aria-hidden="true" style={{ opacity: bgOpacity }} className="absolute inset-0">
           <motion.img src={HERO_BG} alt="" initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 0.5 }} transition={{ duration: 2.2, ease: E }}
             className="size-full object-cover saturate-[.85]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-black" />
         </motion.div>
-        {/* light: glow and long diagonal rays meeting behind the phone */}
+        {/* light: glow and long diagonal rays meeting behind the cards */}
         <motion.div aria-hidden="true" style={{ scale: glow }} className="absolute top-[56%] left-1/2 size-[64vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--lime)] opacity-[0.16] blur-[130px]" />
         <motion.svg aria-hidden="true" style={{ opacity: rays }} className="absolute inset-0 size-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-          {[
-            [-5, 108, 50, 52, 0.35],
-            [105, 104, 50, 52, 0.25],
-            [-5, 20, 50, 52, 0.14],
-            [105, 12, 50, 52, 0.18],
-          ].map(([x1, y1, x2, y2, o], i) => (
-            <motion.line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#e7ff56" strokeOpacity={o} strokeWidth="1" vectorEffect="non-scaling-stroke"
+          {[[-5, 108, 50, 52, 0.35], [105, 104, 50, 52, 0.25], [-5, 20, 50, 52, 0.14], [105, 12, 50, 52, 0.18]].map(([x1, y1, x2, y2, o], i) => (
+            <motion.line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--lime)" strokeOpacity={o} strokeWidth="1" vectorEffect="non-scaling-stroke"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2, delay: 0.4 + i * 0.15, ease: E }} />
           ))}
         </motion.svg>
 
-        {/* giant chapter word behind the phone */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center">
-          <AnimatePresence mode="wait">{ch >= 0 && <BigWord key={ch} word={CH[ch]} />}</AnimatePresence>
-        </div>
-
-        {/* the phone */}
-        <motion.div style={{ y: phoneY, rotateX: phoneRot, transformPerspective: 1200 }} className={`absolute inset-x-0 z-10 flex justify-center ${visual === "phone" ? "top-[calc(50%-min(34svh,310px)+10px)]" : "top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)]"}`}>
-          <motion.div initial={{ y: 220, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, delay: 0.35, ease: E }}>
-            {visual === "phone" ? <Phone screen={screen} className="h-[min(68svh,620px)]" /> : <PhotoStack active={ch} className="h-[min(62svh,560px,calc((100vw-56px)*4/3))]" />}
+        {/* the hand of cards */}
+        <motion.div style={{ y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
+          className="absolute inset-x-0 top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)] z-10 flex justify-center">
+          <motion.div initial={{ y: 220, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, delay: 0.35, ease: E }}
+            className={`relative aspect-[3/4] ${CARD}`}>
+            {FAN.map((c, i) => <Side key={c.src} c={c} side={i === 0 ? -1 : 1} fan={fan} spread={spread} scale={sideScale} />)}
+            <motion.div style={{ scale: midScale }} className="absolute inset-0 z-10 overflow-hidden rounded-[30px] shadow-[0_40px_100px_-20px_rgba(0,0,0,.9)] ring-1 ring-white/10">
+              <IntroCard />
+            </motion.div>
           </motion.div>
         </motion.div>
 
-        {/* headline, in front of the phone at the start */}
+        {/* headline, in front at the start */}
         <motion.div style={{ opacity: headOpacity, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-4 md:top-[13svh]">
           <Headline className="text-[clamp(38px,7vw,104px)]" />
         </motion.div>
 
-        {/* scroll cue: tells first-time visitors there is more below */}
-        <motion.button type="button" onClick={() => jump(0)} aria-label="Scroll down" tabIndex={cueOn ? 0 : -1}
+        {/* scroll cue */}
+        <motion.button type="button" onClick={toFanned} aria-label="Scroll down" tabIndex={cueOn ? 0 : -1}
           style={{ opacity: scrollCue, pointerEvents: cueOn ? "auto" : "none" }}
-          className="absolute right-4 bottom-[86px] z-30 flex flex-col items-center gap-1.5 md:right-auto md:left-1/2 md:-translate-x-1/2">
+          className="absolute right-4 bottom-6 z-30 flex flex-col items-center gap-1.5 md:right-auto md:left-1/2 md:-translate-x-1/2">
           <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.6, ease: E }}
             className="rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-md">Scroll</motion.span>
           <motion.span initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.9, duration: 0.6, ease: E }}
@@ -189,25 +163,20 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
             </motion.span>
           </motion.span>
         </motion.button>
-
-        {/* chapter pill bar + skip */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8, ease: E }}
-          className="absolute inset-x-0 bottom-5 z-30 flex items-center justify-center gap-2 px-3">
-          <div ref={pillBar} className="relative flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-white/10 bg-[#141414]/85 p-1.5 backdrop-blur-md [scrollbar-width:none]">
-            {CH.map((c, i) => (
-              <button key={c} type="button" onClick={() => jump(i)}
-                className={`relative shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-semibold transition-colors md:px-4 ${ch === i ? "text-black" : "text-white/55 hover:text-white"}`}>
-                {ch === i && <motion.span layoutId="ch-pill" className="absolute inset-0 rounded-full bg-[var(--lime)]" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-                <span className="relative">{c}</span>
-              </button>
-            ))}
-            <motion.i aria-hidden="true" style={{ width: bar }} className="absolute bottom-0 left-0 h-[2px] rounded-full bg-[var(--lime)]/70" />
-          </div>
-          <button type="button" onClick={() => jump(-1)} className="shrink-0 rounded-full border border-white/10 bg-[#1b1b1b] px-5 py-3 text-[12.5px] font-bold max-sm:hidden">
-            Skip the intro
-          </button>
-        </motion.div>
       </div>
     </section>
+  );
+}
+
+function Side({ c, side, fan, spread, scale }: { c: (typeof FAN)[number]; side: -1 | 1; fan: MotionValue<number>; spread: number; scale: number }) {
+  const x = useTransform(fan, [0, 1], ["0%", `${side * spread}%`]);
+  const y = useTransform(fan, [0, 1], ["0%", "7%"]);
+  const rotate = useTransform(fan, [0, 1], [0, side * 9]);
+  const s = useTransform(fan, [0, 1], [0.92, scale]);
+  const opacity = useTransform(fan, [0, 0.15], [0, 1]);
+  return (
+    <motion.div style={{ x, y, rotate, scale: s, opacity, transformOrigin: "50% 90%" }} className="absolute inset-0">
+      <FanCard c={c} />
+    </motion.div>
   );
 }

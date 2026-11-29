@@ -1,6 +1,7 @@
 import { Loader, Nav, SmoothScroll } from "./Chrome";
 import { GalleryProvider } from "./Gallery";
-import { Hero, type HeroVisual } from "./Hero";
+import { Hero } from "./Hero";
+import { HeroPhone, type HeroVisual } from "./HeroPhone";
 import { About, Bait, Cards, Columns, Faq, Floor, Footer, Journey, Ladies, Marquee1, Marquee2, Plans, Programs, Statement } from "./Sections";
 
 /* The whole one-page site. Stacked panels slide over each other as you scroll. */
@@ -15,7 +16,8 @@ export function Site({ hero = "stack" }: { hero?: HeroVisual }) {
       <GalleryProvider>
         <Nav />
         <main id="main">
-          <Hero visual={hero} />
+          {/* main page: short fan hero; /phone keeps the original phone version as a backup */}
+          {hero === "phone" ? <HeroPhone visual="phone" /> : <Hero />}
           <Cards />
           <Marquee1 />
           <About />
