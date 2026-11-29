@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { Icon } from "./icons";
-import { E, LogoMark, useReduced } from "./parts";
+import { E, LogoMark, useMedia, useReduced } from "./parts";
 import { Phone, type Screen } from "./Phone";
 import { PhotoStack, STACK } from "./PhotoStack";
 import { scrollToY } from "./Chrome";
@@ -78,6 +78,8 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
   const CH = CHAPTERS[visual];
   const ref = useRef<HTMLElement>(null);
   const reduce = useReduced();
+  // phones: start the card higher so it sits just under the headline
+  const narrow = useMedia("(max-width: 767px)");
   const [ch, setCh] = useState(-1);
   // keep the active chapter pill centred in the (scrollable) pill bar on small screens
   const pillBar = useRef<HTMLDivElement>(null);
@@ -97,7 +99,7 @@ export function Hero({ visual = "stack" }: { visual?: HeroVisual }) {
   const headOpacity = useTransform(headOut, [0, 1], [1, 0]);
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
-  const phoneY = useTransform(sp, [0, INTRO], ["46%", "0%"]);
+  const phoneY = useTransform(sp, [0, INTRO], [narrow ? "24%" : "46%", "0%"]);
   const phoneRot = useTransform(sp, [0, INTRO], [14, 0]);
   const glow = useTransform(sp, [0, INTRO, 1], [0.6, 1.15, 0.9]);
   const rays = useTransform(sp, [0, INTRO], [0.25, 1]);
