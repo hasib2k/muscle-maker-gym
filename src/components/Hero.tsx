@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { Icon, type IconName } from "./icons";
 import { E, LogoMark, useMedia, useReduced } from "./parts";
 import { FAN, HERO_BG, IntroCard } from "./PhotoStack";
@@ -82,7 +82,25 @@ export function Hero() {
   const headY = useTransform(headOut, [0, 1], ["0vh", "-28vh"]);
   const headScale = useTransform(headOut, [0, 1], [1, 0.86]);
   const bgOpacity = useTransform(headOut, [0, 1], [1, 0.25]);
-  const cardY = useTransform(sp, [0, 0.3], [narrow ? "24%" : "46%", "0%"]);
+  // phones: start the card a fixed 14px under the headline, whatever the screen height
+  const headBox = useRef<HTMLDivElement>(null);
+  const cardBox = useRef<HTMLDivElement>(null);
+  const startGap = useMotionValue(0);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const h = headBox.current, c = cardBox.current;
+      if (h && c) startGap.set(h.offsetTop + h.offsetHeight + 14 - c.offsetTop);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (headBox.current) ro.observe(headBox.current);
+    window.addEventListener("resize", fit);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fit); };
+  }, [startGap, reduce]);
+  const cardY = useTransform(() => {
+    const t = Math.min(1, Math.max(0, sp.get() / 0.3));
+    return narrow ? `${startGap.get() * (1 - t)}px` : `${46 * (1 - t)}%`;
+  });
   const cardTilt = useTransform(sp, [0, 0.3], [14, 0]);
   // 0.25 → 0.85: the fan opens
   const fan = useTransform(sp, [0.25, 0.85], [0, 1]);
@@ -133,7 +151,7 @@ export function Hero() {
         </motion.svg>
 
         {/* the hand of cards */}
-        <motion.div style={{ y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
+        <motion.div ref={cardBox} style={{ y: cardY, rotateX: cardTilt, transformPerspective: 1200 }}
           className="absolute inset-x-0 top-[calc(50%-min(31svh,280px,calc((100vw-56px)*2/3))+4px)] z-10 flex justify-center">
           <motion.div initial={{ y: 220, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, delay: 0.35, ease: E }}
             className={`relative aspect-[3/4] ${CARD}`}>
@@ -145,8 +163,8 @@ export function Hero() {
         </motion.div>
 
         {/* headline, in front at the start */}
-        <motion.div style={{ opacity: headOpacity, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-4 md:top-[13svh]">
-          <Headline className="text-[clamp(38px,7vw,104px)]" />
+        <motion.div ref={headBox} style={{ opacity: headOpacity, y: headY, scale: headScale }} className="pointer-events-none absolute inset-x-0 top-[15svh] z-20 px-3 md:top-[13svh] md:px-4">
+          <Headline className="text-[clamp(36px,10.2vw,64px)] md:text-[clamp(38px,7vw,104px)]" />
         </motion.div>
 
         {/* scroll cue */}
